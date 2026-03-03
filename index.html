@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nagmani AI GPT</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;}
+
+body{
+height:100vh;
+display:flex;
+flex-direction:column;
+background:linear-gradient(-45deg,#ff0080,#00c6ff,#8a2be2,#ff8c00);
+background-size:400% 400%;
+animation:bg 12s ease infinite;
+color:white;
+transition:0.3s;
+}
+
+@keyframes bg{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.dark{background:#111 !important;}
+
+.header{
+text-align:center;
+padding:10px;
+background:rgba(0,0,0,0.4);
+}
+
+.dev{
+animation:colorChange 3s infinite;
+font-weight:bold;
+}
+
+@keyframes colorChange{
+0%{color:red;}
+25%{color:lime;}
+50%{color:cyan;}
+75%{color:yellow;}
+100%{color:red;}
+}
+
+.avatar{
+font-size:40px;
+animation:bounce 2s infinite;
+}
+
+@keyframes bounce{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-5px);}
+}
+
+.chat{
+flex:1;
+overflow:auto;
+padding:10px;
+display:flex;
+flex-direction:column;
+}
+
+.message{
+max-width:75%;
+padding:10px;
+margin:5px 0;
+border-radius:15px;
+word-wrap:break-word;
+}
+
+.user{align-self:flex-end;background:black;}
+.ai{align-self:flex-start;background:white;color:black;}
+.typing{opacity:0.7;font-style:italic;}
+
+.input-area{
+display:flex;
+padding:8px;
+background:rgba(0,0,0,0.5);
+}
+
+input{
+flex:1;
+padding:8px;
+border-radius:20px;
+border:none;
+outline:none;
+}
+
+button{
+margin-left:5px;
+padding:8px 12px;
+border:none;
+border-radius:20px;
+background:black;
+color:white;
+cursor:pointer;
+}
+
+img{
+max-width:100%;
+border-radius:10px;
+margin-top:5px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+<div class="avatar">🤖</div>
+Nagmani AI GPT <br>
+Developer By <span class="dev">Nagmani-Yadav</span>
+</div>
+
+<div class="chat" id="chat"></div>
+
+<div class="input-area">
+<input type="text" id="userInput" placeholder="Ask anything..."
+onkeydown="if(event.key==='Enter')sendMessage()">
+<button onclick="sendMessage()">Send</button>
+<button onclick="startVoice()">🎤</button>
+<button onclick="toggleMode()">🌙</button>
+<button onclick="clearChat()">🗑️</button>
+</div>
+
+<script>
+
+let chat=document.getElementById("chat");
+let history=JSON.parse(localStorage.getItem("nagChat"))||[];
+history.forEach(m=>addMessage(m.text,m.type));
+
+function save(){
+localStorage.setItem("nagChat",JSON.stringify(history));
+}
+
+function addMessage(text,type){
+let msg=document.createElement("div");
+msg.className="message "+type;
+msg.innerHTML=text;
+chat.appendChild(msg);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function reply(text){
+addMessage(text,"ai");
+history.push({text,type:"ai"});
+save();
+}
+
+function sendMessage(){
+let input=document.getElementById("userInput");
+let text=input.value.trim();
+if(text==="") return;
+
+addMessage(text,"user");
+history.push({text,type:"user"});
+save();
+input.value="";
+
+let lower=text.toLowerCase();
+
+/* Developer lock */
+if(lower.includes("who made you") || lower.includes("kisne banaya")){
+reply("Mujhe Nagmani-Yadav ne develop kiya hai 🚀🔥");
+return;
+}
+
+/* Math */
+if(/^[0-9+\-*/(). ]+$/.test(text)){
+try{
+reply("Answer: "+eval(text));
+return;
+}catch{}
+}
+
+/* Time */
+if(lower.includes("time")){
+reply("⏰ "+new Date().toLocaleTimeString());
+return;
+}
+
+/* Date */
+if(lower.includes("date")){
+reply("📅 "+new Date().toLocaleDateString());
+return;
+}
+
+/* Joke */
+if(lower.includes("joke")){
+reply("😂 Programmer ne girlfriend kyun nahi banayi? Kyunki usko 'commit' se darr lagta tha!");
+return;
+}
+
+/* Fake Google */
+if(lower.startsWith("search")){
+let q=text.replace("search","").trim();
+reply("🔎 Top result for <b>"+q+"</b><br>www.google.com/search?q="+q);
+return;
+}
+
+/* Image Generator */
+if(lower.startsWith("image")){
+let q=text.replace("image","").trim();
+reply("🖼️ Generating image for <b>"+q+"</b><br><img src='https://source.unsplash.com/400x300/?"+q+"'>");
+return;
+}
+
+/* Hindi detect */
+if(lower.includes("kaise")){
+reply("Aapka sawaal samjha 👍 Main madad karne ke liye taiyar hoon!");
+return;
+}
+
+/* Default */
+reply("🤖 Main Nagmani AI GPT hoon — Ultra Smart Mode Active!");
+}
+
+/* Voice */
+function startVoice(){
+let recognition=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+recognition.lang="en-US";
+recognition.start();
+recognition.onresult=function(e){
+document.getElementById("userInput").value=e.results[0][0].transcript;
+};
+}
+
+/* Dark Mode */
+function toggleMode(){
+document.body.classList.toggle("dark");
+}
+
+/* Clear */
+function clearChat(){
+localStorage.removeItem("nagChat");
+chat.innerHTML="";
+history=[];
+}
+
+</script>
+
+</body>
+</html>
